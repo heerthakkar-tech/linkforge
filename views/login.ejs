@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - LinkForge</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(338deg, #7b4aac);
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(15px);
+        border-radius: 16px;
+        padding: 40px;
+        width: 380px;
+        text-align: center;
+        color: white;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      h2 {
+        margin-bottom: 25px;
+        font-weight: 700;
+        font-size: 26px;
+      }
+
+      input {
+        width: 90%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        font-size: 14px;
+      }
+
+      input:focus {
+        outline: none;
+        box-shadow: 0 0 8px #fff;
+      }
+
+      button {
+        width: 97%;
+        padding: 12px;
+        border: none;
+        border-radius: 25px;
+        background: #ff7eb3;
+        color: white;
+        font-weight: bold;
+        font-size: 15px;
+        cursor: pointer;
+        transition: 0.3s ease;
+        margin-top: 5px;
+      }
+
+      button:hover {
+        background: #ff4d94;
+        transform: scale(1.03);
+      }
+
+      .toggle-link {
+        margin-top: 18px;
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      .toggle-link a {
+        color: #ffcce0;
+        font-weight: bold;
+        cursor: pointer;
+        text-decoration: underline;
+      }
+
+      .error-msg {
+        background: rgba(255, 0, 0, 0.2);
+        border-radius: 8px;
+        padding: 10px;
+        margin-bottom: 15px;
+        font-size: 13px;
+      }
+
+      .tab-btns {
+        display: flex;
+        margin-bottom: 25px;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .tab-btns button {
+        flex: 1;
+        border-radius: 0;
+        background: rgba(255, 255, 255, 0.1);
+        font-size: 14px;
+        padding: 10px;
+        margin: 0;
+      }
+
+      .tab-btns button.active {
+        background: #ff7eb3;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h2>🔗 LinkForge</h2>
+
+      <!-- Tab buttons -->
+      <div class="tab-btns">
+        <button id="loginTab" class="active" onclick="showTab('login')">
+          Login
+        </button>
+        <button id="signupTab" onclick="showTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- Error message (shown via query param) -->
+      <% if (typeof error !== 'undefined' && error) { %>
+      <div class="error-msg"><%= error %></div>
+      <% } %>
+
+      <!-- Login Form -->
+      <div id="loginForm">
+        <form action="/auth/login" method="POST">
+          <input
+            type="email"
+            name="email"
+            placeholder="Email address"
+            required
+          />
+          <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            required
+          />
+          <button type="submit">Login</button>
+        </form>
+      </div>
+
+      <!-- Signup Form -->
+      <div id="signupForm" style="display: none">
+        <form action="/auth/signup" method="POST">
+          <input
+            type="email"
+            name="email"
+            placeholder="Email address"
+            required
+          />
+          <input
+            type="password"
+            name="password"
+            placeholder="Password (min 6 chars)"
+            required
+          />
+          <button type="submit">Create Account</button>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      function showTab(tab) {
+        document.getElementById('loginForm').style.display =
+          tab === 'login' ? 'block' : 'none';
+        document.getElementById('signupForm').style.display =
+          tab === 'signup' ? 'block' : 'none';
+        document
+          .getElementById('loginTab')
+          .classList.toggle('active', tab === 'login');
+        document
+          .getElementById('signupTab')
+          .classList.toggle('active', tab === 'signup');
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>URL History</title>
+
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(338deg, #764ba2);
+      }
+      .container {
+        width: 700px;
+        color: white;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(15px);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 15px;
+      }
+
+      .copy-box {
+        display: flex;
+        gap: 15px;
+        margin-top: 10px;
+      }
+
+      .copy-box input {
+        flex: 1;
+        padding: 8px;
+        border-radius: 6px;
+        border: none;
+      }
+
+      .copy-box button {
+        background: #ff4d94;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 6px;
+        color: white;
+        cursor: pointer;
+      }
+
+      .msg {
+        font-size: 13px;
+        margin-top: 5px;
+      }
+
+      a {
+        color: #fff;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 999;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        justify-content: center;
+        align-items: center;
+      }
+
+      .modal-content {
+        background: white;
+        color: black;
+        padding: 10px 20px;
+        border-radius: 12px;
+        text-align: center;
+      }
+      .modal button {
+        background: #ff4d94;
+        border: none;
+        border-radius: 6px;
+        color: white;
+        cursor: pointer;
+        height: 40px;
+        width: 85px;
+      }
+      .original-url {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .back {
+        padding: 18px;
+        font-size: large;
+        font-weight: 600;
+      }
+
+      .back-btn {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 10px 20px;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        text-decoration: none;
+        border-radius: 25px;
+        font-weight: 600;
+        transition: 0.3s;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .back-btn:hover {
+        background: #ff7eb3;
+        transform: translateX(-5px);
+      }
+
+      .logout-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 8px 18px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 14px;
+        float: right;
+        margin-top: 10px;
+      }
+      .logout-btn:hover {
+        background: #ff4d94;
+      }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <h2>
+        URL History
+        <!-- FIX: logout now submits a form POST to /auth/logout which clears the cookie -->
+        <form action="/auth/logout" method="POST" style="display: inline">
+          <button type="submit" class="logout-btn">Logout</button>
+        </form>
+      </h2>
+
+      <% if (history.length === 0) { %>
+      <p>No history found.</p>
+      <% } %>
+
+      <% history.forEach(url => { %>
+
+      <div class="card">
+        Short URL:
+
+        <div class="copy-box">
+          <input
+            id="short-<%= url.short_code %>"
+            value="http://localhost:8080/<%= url.short_code %>"
+            readonly
+          />
+
+          <button onclick="copyLink('<%= url.short_code %>')">
+            <i class="fa-solid fa-copy"></i>
+          </button>
+
+          <a href="/delete/<%= url.short_code %>">
+            <button><i class="fa-solid fa-trash"></i></button>
+          </a>
+
+          <button onclick="showQR('<%= url.short_code %>')">
+            <i class="fa-solid fa-qrcode"></i>
+          </button>
+          <button onclick="goToAnalytics('<%= url.short_code %>')">
+            <i class="fa-solid fa-chart-column"></i>
+          </button>
+        </div>
+        <br />
+        Original:
+        <div class="original-url">
+          <a href="<%= url.long_url %>" target="_blank"><%= url.long_url %></a>
+        </div>
+
+        <p>
+          <strong>Created:</strong>
+          <%= new Date(url.created_at).toLocaleString() %>
+        </p>
+
+        <p>Clicks: <%= url.clicks %></p>
+
+        <hr />
+
+        <div class="msg" id="msg-<%= url.short_code %>"></div>
+      </div>
+
+      <% }) %>
+      <a href="/" class="back-btn">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to Home
+      </a>
+    </div>
+
+    <br />
+
+    <script>
+      function copyLink(code) {
+        const input = document.getElementById('short-' + code);
+        const msg = document.getElementById('msg-' + code);
+        navigator.clipboard.writeText(input.value);
+        msg.innerText = 'Copied!';
+        setTimeout(() => (msg.innerText = ''), 2000);
+      }
+    </script>
+
+    <script>
+      function showQR(code) {
+        window.currentQR = code;
+        const modal = document.getElementById('qrModal');
+        const qrContainer = document.getElementById('qrContainer');
+        qrContainer.innerHTML = '';
+        const url = 'http://localhost:8080/' + code;
+        new QRCode(qrContainer, { text: url, width: 200, height: 200 });
+        modal.style.display = 'flex';
+      }
+
+      function closeModal() {
+        document.getElementById('qrModal').style.display = 'none';
+      }
+
+      function downloadQR() {
+        const qrContainer = document.getElementById('qrContainer');
+        const canvas = qrContainer.querySelector('canvas');
+        if (!canvas) return;
+        const image = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.href = image;
+        link.download = 'qr-' + window.currentQR + '.png';
+        link.click();
+      }
+
+      function goToAnalytics(code) {
+        window.location.href = '/analytics/' + code;
+      }
+    </script>
+
+    <div id="qrModal" class="modal">
+      <div class="modal-content">
+        <h3>Scan QR Code</h3>
+        <div id="qrContainer"></div>
+        <br />
+        <br />
+        <button onclick="downloadQR()">Download</button>
+        &nbsp;&nbsp;&nbsp;&nbsp;
+        <button onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </body>
+</html>

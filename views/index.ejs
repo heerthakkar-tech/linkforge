@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bitly Clone</title>
+
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(338deg, #7b4aac);
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(15px);
+        border-radius: 16px;
+        padding: 40px;
+        width: 420px;
+        text-align: center;
+        color: white;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      h2 {
+        margin-bottom: 20px;
+        font-weight: 600;
+      }
+
+      input {
+        width: 90%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        font-size: 14px;
+      }
+
+      input:focus {
+        outline: none;
+        box-shadow: 0 0 8px #fff;
+      }
+
+      button {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 25px;
+        background: #ff7eb3;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s ease;
+      }
+
+      button:hover {
+        background: #ff4d94;
+        transform: scale(1.05);
+      }
+
+      .result {
+        margin-top: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 15px;
+        border-radius: 10px;
+      }
+
+      .history-btn {
+        display: inline-block;
+        margin-top: 15px;
+        color: white;
+        text-decoration: none;
+        /* padding: 18px; */
+        font-size: large;
+        font-weight: 600;
+      }
+      .history-btn:hover {
+        text-decoration: underline;
+      }
+
+      #qrcode {
+        display: flex;
+        justify-content: center;
+        margin-top: 15px;
+      }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  </head>
+
+  <body>
+    <div class="card">
+      <h2>🔗 URL Shortener</h2>
+      <br />
+      <br />
+      <form action="/shorten" method="POST">
+        <input
+          type="text"
+          name="longUrl"
+          placeholder="Paste your long URL here..."
+          required
+        />
+        <br />
+        <br />
+        <input
+          type="text"
+          name="customCode"
+          placeholder="Custom short code (optional)"
+        />
+        <br />
+        <br />
+        <button type="submit">Shorten</button>
+      </form>
+
+      <% if (message) { %>
+      <p style="margin-top: 15px; color: white; font-weight: bold">
+        <%= message %>
+      </p>
+      <% } %>
+
+      <% if (shortUrl) { %>
+      <div class="result">
+        <p>Your Short URL:</p>
+
+        <input
+          id="shortLink"
+          value="http://localhost:8080/<%= shortUrl %>"
+          readonly
+        />
+
+        <button id="copyBtn" onclick="copyLink()">Copy</button>
+        <p id="copyMsg" style="font-size: 13px"></p>
+
+        <div id="qrcode" style="margin-top: 15px"></div>
+      </div>
+      <% } %>
+
+      <br />
+      <a href="/history" class="history-btn">View History</a>
+    </div>
+
+    <script>
+      function copyLink() {
+        const input = document.getElementById('shortLink');
+        const btn = document.getElementById('copyBtn');
+        const msg = document.getElementById('copyMsg');
+
+        navigator.clipboard.writeText(input.value);
+
+        btn.innerText = 'Copied!';
+        btn.style.background = 'green';
+        msg.innerText = 'Link copied to clipboard';
+
+        setTimeout(() => {
+          btn.innerText = 'Copy';
+          btn.style.background = '#ff7eb3';
+          msg.innerText = '';
+        }, 2000);
+      }
+
+      // QRcode generation logic
+
+      document.addEventListener('DOMContentLoaded', function () {
+        const input = document.getElementById('shortLink');
+
+        if (input) {
+          new QRCode(document.getElementById('qrcode'), {
+            text: input.value,
+            width: 150,
+            height: 150,
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
