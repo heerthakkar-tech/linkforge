@@ -162,7 +162,7 @@
         <div class="copy-box">
           <input
             id="short-<%= url.short_code %>"
-            value="http://localhost:8080/<%= url.short_code %>"
+            value="https://linkforge-production.up.railway.app/<%= url.short_code %>"
             readonly
           />
 
@@ -224,7 +224,7 @@
         const modal = document.getElementById('qrModal');
         const qrContainer = document.getElementById('qrContainer');
         qrContainer.innerHTML = '';
-        const url = 'http://localhost:8080/' + code;
+        const url = 'https://linkforge-production.up.railway.app/' + code;
         new QRCode(qrContainer, { text: url, width: 200, height: 200 });
         modal.style.display = 'flex';
       }
